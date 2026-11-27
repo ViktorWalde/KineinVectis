@@ -31,8 +31,14 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_L
     message(FATAL_ERROR "GCC ${CMAKE_CXX_COMPILER_VERSION}: the core requires GCC 14 or newer")
 elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 20)
     message(FATAL_ERROR "Clang ${CMAKE_CXX_COMPILER_VERSION}: the core requires Clang 20 or newer")
-elseif(NOT CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang|MSVC)$")
-    message(FATAL_ERROR "Compiler ${CMAKE_CXX_COMPILER_ID} has no defined profile")
+elseif(NOT CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
+    message(FATAL_ERROR "Compiler ${CMAKE_CXX_COMPILER_ID}: the core builds only with GCC and Clang")
+endif()
+# Only GCC and Clang, the maintainer's decision of 2026-11-26. clang-cl reports the Clang ID with
+# the MSVC command line (CMAKE_CXX_COMPILER_FRONTEND_VARIANT), and the profile only speaks the GNU
+# one: Clang for another platform goes through the clang++ driver.
+if(CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+    message(FATAL_ERROR "clang-cl: the core builds with the clang++ driver, not the MSVC one")
 endif()
 
 foreach(config DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
@@ -51,15 +57,6 @@ include(KineinSanitizers)
 # Optimization and debug information per profile. FORTIFY requires -O1 or higher (OpenSSF
 # Compiler Options Hardening Guide for C and C++, Table 2).
 function(kinein_apply_optimization target)
-    if(MSVC)
-        if(KINEIN_PROFILE STREQUAL "debug-stl")
-            target_compile_options("${target}" PRIVATE /Od /Zi)
-        else()
-            target_compile_options("${target}" PRIVATE /O2 /Zi)
-        endif()
-        return()
-    endif()
-
     if(KINEIN_PROFILE MATCHES "^(dev|production)$")
         target_compile_options("${target}" PRIVATE -O2 -g)
     elseif(KINEIN_PROFILE MATCHES "^(asan-ubsan|tsan)$")
@@ -86,11 +83,7 @@ function(kinein_apply_profile target kind)
         # A warning in external code has no possible action here. Measured on 2026-11-22 with
         # Clang 23: -Wcharacter-conversion, on by default, fires in gtest-printers.h of
         # GoogleTest 1.17.0. The code that uses the framework gets its headers as -isystem.
-        if(MSVC)
-            target_compile_options("${target}" PRIVATE /w)
-        else()
-            target_compile_options("${target}" PRIVATE -w)
-        endif()
+        target_compile_options("${target}" PRIVATE -w)
         set_target_properties("${target}" PROPERTIES CXX_CLANG_TIDY "")
     else()
         kinein_apply_warnings("${target}" "${kind}")

@@ -9,24 +9,18 @@
 // <cstdlib> also brings glibc's <features.h> and libstdc++'s <bits/c++config.h>.
 #include <cstdlib>
 
-namespace {
-
-#if defined(_MSVC_LANG)
-constexpr long language_version = _MSVC_LANG;
-#else
-constexpr long language_version = __cplusplus;
+// Only GCC and Clang (the maintainer's decision of 2026-11-26). Clang defines __GNUC__ too;
+// clang-cl and MSVC do not. Without this, every check below would pass on another compiler.
+#if !defined(__GNUC__)
+#error "the core builds only with GCC and Clang"
 #endif
 
-static_assert(language_version == 202302L, "the project promises C++23");
-
-} // namespace
+static_assert(__cplusplus == 202302L, "the project promises C++23");
 
 // No GNU extensions: -std=c++23, not -std=gnu++23.
-#if (defined(__GNUC__) || defined(__clang__)) && !defined(__STRICT_ANSI__)
+#if !defined(__STRICT_ANSI__)
 #error "GNU extensions enabled: CMAKE_CXX_EXTENSIONS OFF is missing"
 #endif
-
-#if defined(__GNUC__) || defined(__clang__)
 
 #if !defined(__PIE__)
 #error "no -fPIE"
@@ -95,8 +89,6 @@ static_assert(language_version == 202302L, "the project promises C++23");
 #if defined(KINEIN_EXPECTED_PROFILE_DEBUG_STL) && defined(__GLIBCXX__) && !defined(_GLIBCXX_DEBUG)
 #error "debug-stl profile without _GLIBCXX_DEBUG"
 #endif
-
-#endif // GCC or Clang
 
 int main()
 {

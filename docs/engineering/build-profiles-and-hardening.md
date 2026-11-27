@@ -59,6 +59,9 @@ without clang-tidy (`core/cmake/KineinProfile.cmake`).
 
 ## What holds in every profile
 
+- **Compilers:** only GCC and Clang, through the GNU command line (the maintainer's decision of
+  2026-11-26). Configure rejects any other compiler and clang-cl; `build.contract` rejects a
+  compiler without `__GNUC__`.
 - **Warnings:** the OpenSSF TL;DR plus the lists of `core/cmake/KineinWarnings.cmake`. NOT
   VERIFIED: the source of each flag outside the OpenSSF list
   in the manuals of GCC and Clang. The list is fixed per compiler: an unknown flag breaks the
@@ -87,8 +90,8 @@ without clang-tidy (`core/cmake/KineinProfile.cmake`).
 
 ## Checked by the build itself
 
-- `build.contract` (`core/tests/build/build_contract_test.cpp`): the compiler checks the language
-  standard, the absence of extensions, PIE, SSP, CET, `_GLIBCXX_ASSERTIONS`, the effective level
+- `build.contract` (`core/tests/build/build_contract_test.cpp`): the compiler checks that it is
+  GCC or Clang, the language standard, the absence of extensions, PIE, SSP, CET, `_GLIBCXX_ASSERTIONS`, the effective level
   3 FORTIFY in glibc, the absence of FORTIFY in the sanitizers and the right sanitizer in each
   profile.
 - `build.elf_hardening` (`core/cmake/CheckElfHardening.cmake`): `readelf` checks `BIND_NOW`,
@@ -98,8 +101,6 @@ without clang-tidy (`core/cmake/KineinProfile.cmake`).
 
 ## NOT VERIFIED
 
-- MSVC and Windows: the MSVC branch of the modules was never built, and Windows is not a target
-  (RNF-POR-01).
 - GCC 14 and Clang 20: the floor built and passed in the CI on 2026-11-23
   ([gates](gates-and-effectiveness.md#the-ci)), but the exact version the runner used is in the
   log, which was not read. This machine has only GCC 16.2.1 and Clang 23.1.5.

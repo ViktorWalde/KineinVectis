@@ -73,7 +73,7 @@ D01, D14 and D17 on 2026-11-26, against the C++23 that the test fixes.
   production, lint, dev-qt) and the asan-ubsan, tsan, production and debug-stl profiles built
   with Clang.
 - **Verdict:** they enter. **Limit:** no hard correct form, because the target is a single file.
-  They cover neither MSVC nor aarch64.
+  They do not cover aarch64.
 
 ### `gate.launcher`: processes only through the launcher (2026-11-22)
 

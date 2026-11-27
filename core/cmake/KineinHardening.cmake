@@ -13,15 +13,6 @@
 include_guard(GLOBAL)
 
 function(kinein_apply_hardening target kind)
-    if(MSVC)
-        # Not verified: the reference machine has no MSVC.
-        target_compile_options("${target}" PRIVATE /sdl /guard:cf)
-        if(kind MATCHES "^(EXECUTABLE|TEST)$")
-            target_link_options("${target}" PRIVATE /guard:cf /CETCOMPAT)
-        endif()
-        return()
-    endif()
-
     target_compile_options("${target}" PRIVATE
         -fstack-protector-strong
         -fstack-clash-protection

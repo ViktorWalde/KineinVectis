@@ -75,24 +75,7 @@ set(KINEIN_WARNINGS_CLANG_LIBRARY
     -Wexit-time-destructors
 )
 
-# Not verified: the reference machine has no MSVC.
-set(KINEIN_WARNINGS_MSVC
-    /W4
-    /permissive-
-    /utf-8
-    /Zc:__cplusplus
-    /Zc:preprocessor
-)
-
 function(kinein_apply_warnings target kind)
-    if(MSVC)
-        target_compile_options("${target}" PRIVATE ${KINEIN_WARNINGS_MSVC})
-        if(KINEIN_WERROR)
-            target_compile_options("${target}" PRIVATE /WX)
-        endif()
-        return()
-    endif()
-
     target_compile_options("${target}" PRIVATE ${KINEIN_WARNINGS_COMMON})
     if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
         target_compile_options("${target}" PRIVATE ${KINEIN_WARNINGS_GCC})

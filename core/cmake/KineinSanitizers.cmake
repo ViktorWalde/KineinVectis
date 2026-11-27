@@ -7,19 +7,8 @@
 # test: no recovering and carrying on.
 include_guard(GLOBAL)
 
-if(MSVC AND KINEIN_PROFILE STREQUAL "tsan")
-    message(FATAL_ERROR "MSVC has no ThreadSanitizer: run the tsan profile on Linux")
-endif()
-
 function(kinein_apply_sanitizers target)
     if(KINEIN_PROFILE STREQUAL "asan-ubsan")
-        if(MSVC)
-            # MSVC has ASan and no UBSan: /fsanitize takes address, kernel-address and fuzzer
-            # (/fsanitize (Enable sanitizers), Syntax). Not verified: the reference machine has no
-            # MSVC.
-            target_compile_options("${target}" PRIVATE /fsanitize=address)
-            return()
-        endif()
         set(flags -fsanitize=address,undefined -fno-sanitize-recover=all)
     elseif(KINEIN_PROFILE STREQUAL "tsan")
         set(flags -fsanitize=thread)
