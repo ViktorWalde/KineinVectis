@@ -141,7 +141,8 @@ with clang-tidy 22.1.2 against libstdc++ 14, 15 and 16.2.0, with the same result
   **Equivalent:** the regex without anchors; no other name in the corpus contains
   `_Swallow_assign::operator=`.
 - **Scope:** the check sees the operator, not the value, so it rejects `std::ignore =` on any
-  value. A deliberate discard is a `NOLINT` with its reason ([C++23 rules](cpp23-rules.md#errors)).
+  value. A deliberate discard, never of a `std::expected`, is a `NOLINT` with its reason
+  ([C++23 rules](cpp23-rules.md#errors)).
 - **Limits:** `std::_Swallow_assign` is internal to libstdc++; if the name changes, the test
   fails instead of passing in silence. Not verified with libc++. These forms pass every tool (the
   full `core/.clang-tidy`, and GCC 16.2.0 and Clang 22.1.2 with `-Wall -Wextra`) and are left to

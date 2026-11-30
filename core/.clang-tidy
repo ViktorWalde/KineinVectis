@@ -53,8 +53,8 @@ CheckOptions:
   # "Errors"): the assignment operator of its type, std::_Swallow_assign, a name internal
   # to libstdc++, with the corpus in core/tests/gates/results/ (gate.discard test).
   # Measured on 2026-11-30 with clang-tidy 22.1.2 and libstdc++ 14, 15 and 16.2.0.
-  # A deliberate discard is NOLINT(bugprone-unsafe-functions) with its reason, not the
-  # "std::ignore =" of (C++ Core Guidelines, ES.48).
+  # A deliberate discard, never of a std::expected, is NOLINT(bugprone-unsafe-functions)
+  # with its reason, not the "std::ignore =" of (C++ Core Guidelines, ES.48).
   # Not verified with libc++: its qualified names may carry an internal namespace.
   # A single line: folded YAML would put a space before each entry.
   bugprone-unsafe-functions.CustomFunctions: '^::(fork|vfork|_Fork|clone|clone3|execl|execle|execlp|execv|execve|execvp|execvpe|execveat|fexecve|posix_spawn|posix_spawnp|pidfd_spawn|pidfd_spawnp|system|popen|syscall|forkpty|daemon|wordexp)$,,creates a process outside the launcher;^::QProcess::(start|startDetached|startCommand|execute|open)$,,creates a process outside the launcher;^::(CreateProcessA|CreateProcessW|CreateProcessAsUserA|CreateProcessAsUserW|CreateProcessWithLogonW|CreateProcessWithTokenW|ShellExecuteA|ShellExecuteW|ShellExecuteExA|ShellExecuteExW|WinExec|_spawnl|_spawnv|_spawnvp|_spawnvpe|_wspawnvp|_wsystem|_popen|_wpopen)$,,creates a process outside the launcher;^::std::(thread|jthread)::detach$,,detached thread: use std::jthread without detach (CP.26);^::std::_Swallow_assign::operator=$,,discards a result through std::ignore'
