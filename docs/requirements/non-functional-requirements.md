@@ -10,7 +10,8 @@ on 2026-11-14 (DP-03).
 
 ## Measurement reference
 
-- Machine: the reference machine of the project (16 cores, 21 GiB, Fedora 45).
+- Machine: the reference machine of the project (8 cores and 16 threads, 21 GiB, NVMe disk,
+  Pop!_OS 26.04; `lscpu`, `/proc/meminfo` and `lsblk`, measured on 2026-11-30).
 - Sizes: C/C++ files of **85, 2,500, 20,000 and 40,000 lines**; the fixtures still have to be
   generated ([tests](../engineering/test-strategy.md#performance)).
 - Every measurement states its date, binary, profile and method.
