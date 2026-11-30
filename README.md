@@ -113,12 +113,12 @@ source of truth. The floor is the oldest version the build accepts.
 
 | Tool | Reference machine | Floor |
 | --- | --- | --- |
-| Operating system | Fedora 45, x86_64 | Linux |
-| GCC | 16.2.1 | 14: configure rejects older versions |
-| Clang, clang-tidy, libclang and its Python bindings | 23.1.5 | Clang 20: configure rejects older versions |
-| CMake | 4.3.0 | 3.25, declared by the presets (version 6). Not verified: no CI job runs it |
+| Operating system | Pop!_OS 26.04 LTS, x86_64 | Linux |
+| GCC | 16.2.0 | 14: configure rejects older versions |
+| Clang, clang-tidy, libclang and its Python bindings | 22.1.2 | Clang 20: configure rejects older versions |
+| CMake | 4.2.3 | 3.25, declared by the presets (version 6). Not verified: no CI job runs it |
 | Ninja | 1.13.2 | None declared |
-| Python | 3.15.2 | 3.10, for the gates of the `lint` preset |
+| Python | 3.14.4 | 3.10, for the gates of the `lint` preset |
 | Qt | 6.12.1 | 6.12, only for the `dev-qt` preset |
 
 Every preset is a workflow: configure, build and test. Build trees go to `build/core-<preset>/` at
@@ -151,27 +151,30 @@ Configure downloads GoogleTest 1.17.0 with a pinned SHA-256. Without network acc
 The `Core 0.1` workflow ([`.github/workflows/core.yml`](.github/workflows/core.yml)) is the only
 CI of the repository. It runs on every push to `main`, the single branch, and on every pull request
 into it, with no path filter, in
-11 jobs on `ubuntu-26.04`: the compiler floor (`dev` with GCC 14 and with Clang 20), GCC 15 in
+10 jobs on `ubuntu-26.04`: the compiler floor (`dev` with GCC 14 and with Clang 20), GCC 15 in
 every profile, and Clang 22 with clang-tidy 22 in `lint` and in both sanitizer profiles. Actions are
 pinned by commit SHA, and the token is read-only.
 
 The project's own gates run as tests of the `lint` preset. Each one is measured against a versioned
 corpus of planted defects and correct forms on every build
-([method](docs/engineering/gates-and-effectiveness.md)).
+([method](docs/engineering/gates-and-effectiveness.md)); what each one rejects and accepts is in
+the [gate measurement record](docs/engineering/gate-measurement-record.md).
 
-| Test | Rule | Measured on 2026-11-23 |
-| --- | --- | --- |
-| `gate.launcher` | Processes start only through the launcher | 40 of 40 defects rejected, 16 of 16 correct forms accepted |
-| `gate.detach` | No detached thread (C++ Core Guidelines CP.26) | 10 of 10 defects rejected, 10 of 10 correct forms accepted |
-| `gate.duplication` | No copied logic, clone types T1 to T3 | 15 of 15 defects rejected, 14 of 14 correct forms accepted |
-| `build.contract` | The flags of the profile reach the compiler | Passes in every preset |
-| `build.elf_hardening` | The hardening reaches the linked binary | Passes in every preset |
+| Test | Rule |
+| --- | --- |
+| `gate.launcher` | Processes start only through the launcher |
+| `gate.detach` | No detached thread (C++ Core Guidelines CP.26) |
+| `gate.duplication` | No copied logic, clone types T1 to T3 |
+| `gate.discard` | No result discarded through `std::ignore` |
+| `build.contract` | The flags of the profile reach the compiler, in every preset |
+| `build.elf_hardening` | The hardening reaches the linked binary, in every preset |
 
 A change is done only when it meets the [definition of done](docs/engineering/definition-of-done.md),
 which includes no warning in `dev` and `lint`, a clean clang-tidy, tests green in `dev`,
-`asan-ubsan` and `tsan`, and the list of what was not verified. Approved and not yet in place: `actionlint` and `zizmor`, Dependabot for the actions,
-a DCO check, a documentation gate, a CMake floor that a job tests (or a higher floor), a job in a Fedora 45 container that
-reproduces the reference machine, and a gate on the roles of the files of each module.
+`asan-ubsan` and `tsan`, and the list of what was not verified. Approved and not yet in place:
+`actionlint` and `zizmor`, Dependabot for the actions, a DCO check, a documentation gate, a CMake
+floor that a job tests (or a higher floor), a job in a container with the GCC 16.2.0 of the
+reference machine that reproduces it, and a gate on the roles of the files of each module.
 
 ## Contributing
 
