@@ -81,13 +81,15 @@ flowchart LR
 - **The allow list of the environment** keeps the configuration of the IDE (`CC`, `CFLAGS`,
   `LD_LIBRARY_PATH`) out of a build and the secrets out of the records. It does not hide a secret
   from the code of a trusted workspace, which reads the person's files with the same rights.
-- **clangd 23.1.5**, read in its source at the tag `llvmorg-23.1.5`:
+- **clangd 22.1.2**, read in its source at the tag `llvmorg-22.1.2`:
   - it clears the plugins of every compiler invocation (`Compiler.cpp`, `Plugins.clear()`);
   - it reads `.clangd` with no trust (`ClangdMain.cpp`, `fromAncestorRelativeYAMLFiles`) and
     refuses a remote index there: "Remote index may not be specified by untrusted configuration"
     (`ConfigCompile.cpp`);
-  - the build of Fedora 45 has no remote index at all (`clangd --version`: `Features: linux`,
-    measured on 2026-11-26).
+  - the build of the reference machine includes the remote index (`clangd --version`:
+    `Features: linux+grpc`), so that refusal is what stops a workspace from naming one. Measured
+    on 2026-11-30: a `.clangd` that names a remote index gets the error above, and the same block
+    in the user configuration, which clangd trusts, gets none.
 
 ## The UI and the core
 
@@ -136,6 +138,7 @@ flowchart LR
 - Whether CLion and VS Code CMake Tools pass the whole environment to a build.
 - The escape sequences a terminal accepts (the clipboard, the title): assessed with the
   component of RF-TERM-01.
-- The mode of the home directory in other distributions; Fedora 45 sets `HOME_MODE 0700`
-  (`/etc/login.defs`, measured on 2026-11-26).
+- The mode of the home directory in other distributions; Pop!_OS 26.04 sets `HOME_MODE 0750`,
+  with a group of the person's own name (`USERGROUPS_ENAB yes`; `/etc/login.defs`, measured on
+  2026-11-30).
 - The IDEs were read in their source and documentation on 2026-11-26, not observed running.
