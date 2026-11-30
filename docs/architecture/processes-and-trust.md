@@ -189,8 +189,8 @@ stateDiagram-v2
 | Stopped | — | — | — | — | — |
 
 - **restart** comes from the person, from a trust grant or from a change of the active CMake
-  profile: clangd 23.1.5 reads `--query-driver` and the compilation database only at its start
-  (`clangd --help`; `ClangdLSPServer.cpp:552`).
+  profile: clangd 22.1.2 reads `--query-driver` and the compilation database only at its start
+  (`clangd --help`; `ClangdLSPServer.cpp:552`, llvmorg-22.1.2).
 - **Restarting and Stopping** send `shutdown` and `exit` (LSP 3.17); a clangd that does not end is
   stopped by its own machine, above. **Initializing** opens every open document again at its
   current version.
