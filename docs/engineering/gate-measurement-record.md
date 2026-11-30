@@ -4,10 +4,9 @@ Owner: the measured effectiveness of each gate of the core: the defects it rejec
 forms it accepts, the mutants that break it, its limits and its verdict. How a gate is measured,
 the order the gates run in and the CI are in [gates and effectiveness](gates-and-effectiveness.md).
 
-## `build.contract` and `build.elf_hardening` (2026-11-22)
+## `build.contract` and `build.elf_hardening` (2026-11-30)
 
-Measured on a copy of `core/`, one defect at a time, with GCC 16.2.1, Clang 23.1.5 and GNU ld 2.47;
-D01, D14 and D17 on 2026-11-26, against the C++23 that the test fixes.
+Measured on a copy of `core/`, one defect at a time, with GCC 16.2.0, Clang 22.1.2 and GNU ld 2.46.
 
 | # | Planted defect | Preset | Rejected by |
 | --- | --- | --- | --- |
@@ -18,7 +17,7 @@ D01, D14 and D17 on 2026-11-26, against the C++23 that the test fixes.
 | D05 | No `_GLIBCXX_ASSERTIONS` | dev | `build.contract` |
 | D06 | `-fno-stack-protector` | dev | `build.contract` |
 | D07 | `-fcf-protection=none` | dev | `build.contract` |
-| D08 | No PIE at compile and link time | dev | `build.contract` |
+| D08 | No PIE at compile and link time | dev | `build.elf_hardening` |
 | D09 | `-Wl,-z,lazy` | dev | `build.elf_hardening` |
 | D10 | `-Wl,-z,norelro` | dev | `build.elf_hardening` |
 | D11 | `-Wl,-z,execstack` | dev | `build.elf_hardening` |
@@ -26,25 +25,31 @@ D01, D14 and D17 on 2026-11-26, against the C++23 that the test fixes.
 | D13 | `debug-stl` profile without `_GLIBCXX_DEBUG` | debug-stl | `build.contract` |
 | D14 | `CMAKE_CXX_STANDARD 20` | dev | `build.contract` |
 | D15 | `asan-ubsan` profile without ASan | asan-ubsan | `build.contract` |
-| D16 | PIE at compile time, link with `-no-pie` | dev | `build.elf_hardening` |
+| D16 | PIE at compile time, link without PIE | dev | `build.elf_hardening` |
 | D17 | `CMAKE_CXX_STANDARD 26` | dev | `build.contract` |
+| D18 | `-fno-pie` at compile time | dev | `build.contract` |
 
-- **Defects:** 17 of 17 rejected.
+- **Defects:** 18 of 18 rejected.
+- **D08 and D18:** the GCC of the reference machine emits PIE code with no flag (`__PIE__` is 2
+  without `-fPIE`), so D08 compiles as PIE and loses it only at link time, where
+  `build.elf_hardening` rejects it. The `__PIE__` check of `build.contract` acts on an explicit
+  `-fno-pie`, D18.
 - **Equivalent:** a `-no-pie` added to the link without disabling CMake's PIE. CMake's `-pie`
-  comes later on the command line and wins, and the binary stays PIE (checked with `readelf -h`).
+  comes later on the command line and wins, and the binary stays PIE (`readelf -h`: `DYN`).
 - **Correct forms:** 11 of 11 accepted: the seven presets (dev, asan-ubsan, tsan, debug-stl,
   production, lint, dev-qt) and the asan-ubsan, tsan, production and debug-stl profiles built
   with Clang.
 - **Verdict:** they enter. **Limit:** no hard correct form, because the target is a single file.
   They do not cover aarch64.
 
-## `gate.launcher`: processes only through the launcher (2026-11-22)
+## `gate.launcher`: processes only through the launcher (2026-11-30)
 
 `bugprone-unsafe-functions.CustomFunctions` in `core/.clang-tidy`
 ([processes](../architecture/processes-and-trust.md)). The corpus is in
 `core/tests/gates/launcher/`, and the `gate.launcher` test (`lint` preset) measures the
 effectiveness on every build with `tidy_corpus.py`: each line marked as a defect must be flagged,
-and no other line.
+and no other line. Measured with clang-tidy 22.1.2 against libstdc++ 14, 15 and 16.2.0, with the
+same result.
 
 - **Defects:** 40 of 40 rejected: 24 POSIX and glibc functions (fork, vfork, `_Fork`, the exec
   family, `posix_spawn`, `pidfd_spawn`, system, popen, syscall, clone, forkpty, daemon, wordexp),
@@ -54,24 +59,26 @@ and no other line.
   name in another namespace, a `start` method of an own class, a string literal, a comment, a
   macro with "system" in its name, `posix_spawn_file_actions_init` and `std::chrono::system_clock`.
 - **Mutants of the gate**, all failed by the test: a list without `popen` (38 of 40), without
-  `QProcess` (35 of 40), a regex without an anchor (3 correct forms rejected), without the option
-  (2 of 40, the ones the default list of the check catches) and a corpus that does not compile
-  (an unexpected diagnostic).
+  `QProcess` (35 of 40), the POSIX regex without `^` (2 correct forms rejected: the own `fork` and
+  `system` in another namespace), without `$` (1: `posix_spawn_file_actions_init`) and without
+  both (4, with `std::chrono::system_clock`), without the option (2 of 40, the ones the default
+  list of the check catches) and a corpus that does not compile (an unexpected diagnostic).
 - **Measured limit:** the check does not match a constructor, so it cannot block `std::thread`.
 - **Verdict:** it enters.
 
-## `unit.TestFramework`: GoogleTest in the standard library mode (2026-11-22)
+## `unit.TestFramework`: GoogleTest in the standard library mode (2026-11-30)
 
 - **Defect:** GoogleTest built without the profile in `debug-stl`, hence without
-  `_GLIBCXX_DEBUG`. Rejected at link time (`undefined reference`).
+  `_GLIBCXX_DEBUG`. Rejected at link time (`undefined reference`), with GCC 16.2.0.
 - **Mechanism:** the probe takes a `std::vector`; the return type is not part of the mangled name.
 - **Correct form:** the seven presets, green.
 - **Verdict:** it enters.
 
-## `gate.detach`: no detached thread (2026-11-23)
+## `gate.detach`: no detached thread (2026-11-30)
 
 The same clang-tidy option, with `std::thread::detach` and `std::jthread::detach`. The corpus is
-in `core/tests/gates/threads/`.
+in `core/tests/gates/threads/`. Measured with clang-tidy 22.1.2 against libstdc++ 14, 15 and
+16.2.0, with the same result.
 
 - **Defects:** 10 of 10 rejected: `std::thread` and `std::jthread`, through a pointer, through a
   reference, a pointer to the member function, the member function passed to `std::invoke`,
@@ -79,45 +86,48 @@ in `core/tests/gates/threads/`.
 - **Correct forms:** 10 of 10 accepted, among them `detach` of an own class, an own function
   named `detach`, `join`, `request_stop`, a string, a comment and a variable named `detach`.
 - **Mutants of the gate**, all failed by the test: without `jthread` (9 of 10), a regex for any
-  class (2 correct forms rejected) and without the entry (0 of 10).
+  class (2 correct forms rejected), without the entry (0 of 10) and a corpus that does not compile.
 - **Limit:** measured only with libstdc++.
 - **Verdict:** it enters.
 
-## `-Wbidi-chars=any`: Trojan Source (2026-11-23)
+## `-Wbidi-chars=any`: Trojan Source (2026-11-30)
 
-- **Defect:** a pair of bidirectional characters (U+202E and U+202C) in a comment. The GCC default
-  does not flag the closed pair; with `=any`, it does. On a copy of the core, the defect planted
-  in a test failed `dev`.
-- **The Clang side does not catch the pair:** the compiler flags nothing, and clang-tidy's
+- **Defect:** a pair of bidirectional characters (U+202E and U+202C) in a comment. The default of
+  GCC 16.2.0 does not flag the closed pair; with `=any`, it does. On a copy of the core, the
+  defect planted in a test failed `dev`.
+- **The Clang side does not catch the pair:** Clang 22.1.2 flags nothing, and clang-tidy's
   `misc-misleading-bidirectional` flags only the open pair, which GCC catches. It adds nothing to
   the CI, which always runs GCC, so it is not enabled.
 - **Correct form:** the seven presets, green.
 - **Verdict:** it enters, on GCC only.
 
-## `gate.duplication`: copied logic, T1 to T3 (2026-11-23)
+## `gate.duplication`: copied logic, T1 to T3 (2026-11-30)
 
-`core/tests/gates/duplication/clones.py`, on libclang: each function becomes the sequence of its
-tree nodes, with locals and parameters unnamed and everything else by USR. It flags 44 equal
-nodes in two places (window) and a function of 40 nodes or more with a similarity of 0.85 or
-more (`difflib`). A function generated by a macro does not enter.
+`core/tests/gates/duplication/clones.py`, on libclang 22.1.2: each function becomes the sequence
+of its tree nodes, with locals and parameters unnamed and everything else by USR. It flags 44
+equal nodes in two places (window) and a function of 40 nodes or more with a similarity of 0.85
+or more (`difflib`). A function generated by a macro does not enter.
 
 - **Corpus:** 15 of 15 defects (T1; T2 of names, literals and types; T3 with an extra, a missing
   and a replaced statement; in the file, across files and across modules; lambda, template,
   method, block inside another function), 14 of 14 correct forms (accessors, tables, sibling
   serializer, same loop with another algorithm, macro, `std::expected`, code as text, a header
   included twice), clean base.
-- **Margin:** similarity of 0.87 on the smallest defect and 0.82 on the largest correct form;
-  window of 45 and 36 nodes. A window from 38 to 50 and a threshold from 0.83 to 0.86 pass.
-  **Mutants:** all 8 fail (no local renaming, no window, no similarity, macros enter, a header
-  counted twice, an empty dependent name, a literal without its value, a window without USR).
-- **GoogleTest 1.17** (41 thousand lines): 32 s, 506 MB, 101 findings: 55 copies (five read, the
+- **Margin:** similarity of 0.87 on the smallest defect and 0.82 on the largest correct form,
+  rounded; window of 45 and 37 nodes. A window from 38 to 56 (in steps of 2) and a threshold
+  from 0.82 to 0.86 (in steps of 0.01) pass. **Mutants:** all 8 fail (no local renaming, no
+  window, no similarity, macros enter, a header counted once per translation unit, an empty
+  dependent name, a literal without its value, a window without USR).
+- **GoogleTest 1.17**, `src` and `include` of `googletest` and `googlemock` (41,392 lines): 51 s,
+  520 MiB at most (`/usr/bin/time -v`), 101 findings: 55 copies (five read, all copied logic; the
   rest by name) and 46 in the 23 overloads of `UnpackStructImpl`, a repetition C++23 imposes.
 - **Limits:** the tool and the corpus have the same author, and d13 (template) passes only by
-  reading the dependent name from the token. Only libclang 23 and libstdc++. No measurement at
+  reading the dependent name from the token. Only libclang 22 and libstdc++. No measurement at
   85, 2,500 and 20,000 lines. T4 is undecidable (Rice's theorem): it is left to review.
-- **Discarded:** `alpha.clone.CloneChecker` (it does not see another file) and the JSON AST
-  (144 MiB for 30 lines). PMD CPD stays out: it brings a Java runtime into the toolchain.
-- **Verdict:** it enters `lint`, measuring the corpus on every build (6 s). It reads `core/lib`
+- **Discarded:** `alpha.clone.CloneChecker`, which does not see another file (on the corpus, it
+  flags the copy in the same file and not the copy in another), and the JSON AST (274 MiB for a
+  corpus file of 78 lines). PMD CPD stays out: it brings a Java runtime into the toolchain.
+- **Verdict:** it enters `lint`, measuring the corpus on every build (11 s). It reads `core/lib`
   from the first module on.
 
 ## `gate.discard`: no result discarded through `std::ignore` (2026-11-30)
