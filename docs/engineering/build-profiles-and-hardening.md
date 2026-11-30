@@ -48,9 +48,10 @@ flowchart TD
 ```
 
 Minimum versions, the maintainer's decision of 2026-11-22: **GCC 14 and Clang 20**, the floor the
-CI tests on `ubuntu-26.04`. Below that, configure fails. Clang 18 does not work: up to Clang 18,
-Clang's `__cpp_concepts` was 201907L, and libstdc++ declares `std::expected` only with 202002L
-(`bits/version.h` of libstdc++ 16, read; Clang 19 raised the value to enable the `<expected>` of
+CI tests on `ubuntu-26.04`. Measured on 2026-11-30 on the reference machine: the `dev` preset with
+GCC 14.3.0 and with Clang 20.1.8 builds and passes its tests. Below that, configure fails. Clang
+18 does not work: up to Clang 18, Clang's `__cpp_concepts` was 201907L, and libstdc++ declares
+`std::expected` only with 202002L (`bits/version.h` of libstdc++ 16.2.0, read; Clang 19 raised the value to enable the `<expected>` of
 libstdc++, [LLVM PR #87998](https://lists.llvm.org/pipermail/cfe-commits/Week-of-Mon-20240408/565418.html)).
 
 Third-party code built together with the core (GoogleTest) gets the profile as `THIRD_PARTY`:
@@ -82,10 +83,10 @@ without clang-tidy (`core/cmake/KineinProfile.cmake`).
 | `-Werror` only in development, never in the distributed source; `-Werror=format-security` in all | The same guide, TL;DR |
 | `_FORTIFY_SOURCE` only with `-O1` or more, preceded by `-U_FORTIFY_SOURCE` | The same guide, Table 2 |
 | No `_FORTIFY_SOURCE` in the sanitizers | AddressSanitizer FAQ: "ASan (and other sanitizers) doesn't support source fortification" |
-| TSan in a separate build | Measured: GCC 16.2.1 refuses `-fsanitize=thread` together with `-fsanitize=address` |
+| TSan in a separate build | Measured on 2026-11-30: GCC 16.2.0 and Clang 22.1.2 refuse `-fsanitize=thread` together with `-fsanitize=address` |
 | `_GLIBCXX_DEBUG` only in `debug-stl`, with everything built together | libstdc++ manual (Debug Mode): the flag changes the size of the containers, and the code links with code outside the mode only if no container passes between them |
 | Production semantics in `dev` as well | A decision of this document: the daily build runs what ships. The sanitizers stay without it, so that UBSan sees the UB that it defines |
-| `-z nodlopen` does not mark an executable | Measured on 2026-11-22: GNU ld 2.47 marks `NOOPEN` on a shared library and not on a PIE executable. The flag stays, as the guide asks, and the check applies to a shared library once there is one |
+| `-z nodlopen` does not mark an executable | Measured on 2026-11-30: GNU ld 2.46 marks `NOOPEN` on a shared library and not on a PIE executable. The flag stays, as the guide asks, and the check applies to a shared library once there is one |
 | `CMAKE_BUILD_TYPE` changes no flag | CMake's default per-configuration flags are cleared in the core's scope: the profile is the only owner |
 
 ## Checked by the build itself
@@ -96,14 +97,12 @@ without clang-tidy (`core/cmake/KineinProfile.cmake`).
   profile.
 - `build.elf_hardening` (`core/cmake/CheckElfHardening.cmake`): `readelf` checks `BIND_NOW`,
   `PIE`, `GNU_RELRO` and the non-executable stack in the binary of the run.
-- The effectiveness of both, measured on 2026-11-22, is in
-  [gate-measurement-record.md](gate-measurement-record.md).
+- The effectiveness of both is in the [gate measurement record](gate-measurement-record.md).
 
 ## NOT VERIFIED
 
-- GCC 14 and Clang 20: the floor built and passed in the CI on 2026-11-23
-  ([gates](gates-and-effectiveness.md#the-ci)), but the exact version the runner used is in the
-  log, which was not read. This machine has only GCC 16.2.1 and Clang 23.1.5.
+- The exact GCC 14 and Clang 20 of the runner: the floor built and passed in the CI on 2026-11-23
+  ([gates](gates-and-effectiveness.md#the-ci)), but the version is in the log, which was not read.
 - The noise of `-Wconversion` in the code moc generates: `core/qt` has no code yet. The Qt headers
   enter as `-isystem`.
 - aarch64.
