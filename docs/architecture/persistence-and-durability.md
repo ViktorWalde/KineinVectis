@@ -35,7 +35,7 @@ The maintainer's decision of 2026-11-14 (DP-08). State and cache follow the
 | Write with the expected content: if the disk changed since the read, the write is refused with the conflict | IntelliJ IDEA 2026.3: the file is refreshed before each write (`FileDocumentManagerImpl.doSaveDocument`) |
 | An own file: never through a link, never what is not a regular file | CWE-59, link following ([MITRE](https://cwe.mitre.org/data/definitions/59.html)) |
 | A workspace file that is a link: the save writes its target, with the temporary file in the directory of the target, so the link stays | IntelliJ IDEA 2026.3 writes the path, which follows the link (`LocalFileSystemBase.getOutputStream`, `SafeFileOutputStream`); the maintainer's decision of 2026-11-26 |
-| Own directories are created with mode 0700 and own files with 0600, the mode given at creation | A draft holds typed text, and with the umask 022 of Fedora 45 (`/etc/login.defs`, measured on 2026-11-26) `mkdir` gives 0755 (CWE-732, [MITRE](https://cwe.mitre.org/data/definitions/732.html)); the maintainer's decision of 2026-11-26 |
+| Own directories are created with mode 0700 and own files with 0600, the mode given at creation | A draft holds typed text, and with the umask 0002 that Pop!_OS 26.04 gives a session (`USERGROUPS_ENAB yes` in `/etc/login.defs`, applied by `pam_umask`; measured on 2026-11-30) `mkdir` gives 0775 and a new file 0664 (CWE-732, [MITRE](https://cwe.mitre.org/data/definitions/732.html)); the maintainer's decision of 2026-11-26 |
 | Never overwrite a file that is not understood (a newer schema version): warn and preserve | The design of the core |
 | Migration of the 0.3 `.kinein`: copy, read back, and only then remove | L13 |
 
