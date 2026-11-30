@@ -31,6 +31,7 @@ rule marked so is a candidate for a mechanism. "CG" cites the
 | A `QObject` lives in the Qt parent tree; everything else in RAII; never both for the same object | Two owners for one object is a double free | Review; it exists only in `core/qt` |
 | `std::string_view` and `std::span` only as parameters, never stored in a member or returned from a function that received a temporary. An array parameter is a `std::span` | Dangling references; array-to-pointer decay loses the size | `bugprone-dangling-handle`, `-Wdangling-reference` (GCC), `-Wdangling` (Clang), `cppcoreguidelines-pro-bounds-array-to-pointer-decay`; ASan `stack-use-after-return` |
 | Rule of zero; if one special operation is declared, all five are (CG C.20, C.21) | Shallow copies and double frees | `cppcoreguidelines-special-member-functions` |
+| No allocation on a hot path and no unnecessary copy (CG F.16); a move follows CG F.18, ES.56 and C.64; an operation on a large file has a memory and a time limit ([editing engine](../architecture/editing-engine.md#size-limits)) | L02 and L03: the cost grew with the file size, and the cause was not found | The `performance-*` checks and `bugprone-use-after-move` for copies and moves; the complexity test (RNF-PERF-01) and the measurement in four sizes ([tests](test-strategy.md#performance)) for the hot path and the limits; review for an allocation on a hot path |
 
 ## Types and interfaces
 
@@ -47,7 +48,8 @@ rule marked so is a candidate for a mechanism. "CG" cites the
 
 | Rule | Why | Enforced by |
 | --- | --- | --- |
-| `std::expected<T, E>` for an expected error (missing file, failed tool, expired deadline), with `E` naming the cause; the result is never discarded, not even with a cast to `void` | The error is part of the type and is not forgotten | `bugprone-unused-return-value` with `std::expected` (`core/.clang-tidy`) |
+| `std::expected<T, E>` for an expected error (missing file, failed tool, expired deadline), with `E` naming the cause; the result is never discarded, not even with a cast to `void` | The error is part of the type and is not forgotten | `bugprone-unused-return-value` with `std::expected` (`core/.clang-tidy`) catches a discarded call and a cast to `void`; `std::ignore =` passes every tool (measured on 2026-11-29 with clang-tidy 22.1.2, GCC 16.2.0 and Clang 22.1.2): review |
+| `[[nodiscard]]` on every function and type whose result must not be ignored | A discarded result hides the failure, or the value the caller needed | A discarded call fails a development build through `-Werror=unused-result` (GCC, Clang); `modernize-use-nodiscard` asks for the attribute on `const` member functions; where else it goes is review |
 | An exception only for the unexpected (memory, broken invariant), caught before it crosses a thread, a Qt slot or a protocol handler: those entry points are `noexcept` (CG E.2, E.3) | An exception escaping a thread calls `std::terminate`; through the Qt loop, the behavior is undefined | `bugprone-exception-escape` on `noexcept` functions |
 | Each failure cause has its own name (`DeadlineExceeded`, `RequestCancelled`, `WorkspaceUntrusted`) and its own test | L19: an expired deadline came out as "stale" | A test per failure path |
 
