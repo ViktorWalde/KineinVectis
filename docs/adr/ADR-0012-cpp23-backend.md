@@ -108,7 +108,7 @@ scratch: a known problem is deleted, not patched in place.
 - The rule "only the launcher creates processes" has no compiler mechanism in C++. Its mechanism
   is the `bugprone-unsafe-functions`
   option of clang-tidy, measured by `gate.launcher`
-  ([gates](../engineering/gates-and-effectiveness.md)).
+  ([gate measurements](../engineering/gate-measurement-record.md)).
 - The core carries tree-sitter with the C and C++ grammars (MIT) and an LSP client, whose library
   is P21.
 - The UI keeps a copy of each open document; the property test of the

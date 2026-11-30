@@ -35,7 +35,7 @@ where a mistake fails the configure step.
    and only as `PRIVATE`, so that it does not leak further through the graph.
 4. **Inside a module**, clang-tidy prevents calling a system function outside its place. The
    first list, process creation, is active
-   ([gates](../engineering/gates-and-effectiveness.md#measurement-record)).
+   ([gate measurements](../engineering/gate-measurement-record.md)).
 
 Items 1 and 2 are a single function, `kinein_add_module(NAME RANK DEPENDS VISIBLE_TO)`, not yet
 written, with mutants (cycle, going up, same layer, restricted module linked by

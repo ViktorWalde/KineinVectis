@@ -45,6 +45,7 @@ flowchart TD
     ENG --> TIDY["static-analysis-clang-tidy.md"]
     ENG --> TESTS["test-strategy.md"]
     ENG --> GATES["gates-and-effectiveness.md"]
+    ENG --> RECORD["gate-measurement-record.md"]
     ENG --> DONE["definition-of-done.md"]
 ```
 
@@ -75,6 +76,7 @@ flowchart TD
 | [engineering/static-analysis-clang-tidy.md](engineering/static-analysis-clang-tidy.md) | What clang-tidy checks, what is disabled and why |
 | [engineering/test-strategy.md](engineering/test-strategy.md) | The test layers, the acceptance against the reference IDEs and the performance measurements |
 | [engineering/gates-and-effectiveness.md](engineering/gates-and-effectiveness.md) | The order the gates run in, the CI, and how a new gate proves that it works |
+| [engineering/gate-measurement-record.md](engineering/gate-measurement-record.md) | What each gate rejects and accepts, as measured, its limits and its verdict |
 | [engineering/definition-of-done.md](engineering/definition-of-done.md) | When a change or a milestone may be called done |
 
 Reading order for a newcomer: this file, `lessons-from-0.3.md`,

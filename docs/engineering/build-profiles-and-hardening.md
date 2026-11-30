@@ -97,7 +97,7 @@ without clang-tidy (`core/cmake/KineinProfile.cmake`).
 - `build.elf_hardening` (`core/cmake/CheckElfHardening.cmake`): `readelf` checks `BIND_NOW`,
   `PIE`, `GNU_RELRO` and the non-executable stack in the binary of the run.
 - The effectiveness of both, measured on 2026-11-22, is in
-  [gates-and-effectiveness.md](gates-and-effectiveness.md#measurement-record).
+  [gate-measurement-record.md](gate-measurement-record.md).
 
 ## NOT VERIFIED
 

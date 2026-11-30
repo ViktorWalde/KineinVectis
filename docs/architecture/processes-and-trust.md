@@ -53,7 +53,7 @@ process-creation function (POSIX, glibc, `QProcess` and Windows) anywhere in the
 a direct call, a qualified call, a call through `std::`, a pointer, a macro, a `using` and a class
 method; it does not match a constructor. Effectiveness: 40 of 40 defects and 16 of 16 correct
 forms, through the `gate.launcher` test
-([gates](../engineering/gates-and-effectiveness.md#measurement-record)). Once `sys.process`
+([gate measurements](../engineering/gate-measurement-record.md)). Once `sys.process`
 exists, its directory gets its own `.clang-tidy` that allows only it, and `VISIBLE_TO` lets only
 `launch` link it ([modules](modules-and-layers.md)).
 
