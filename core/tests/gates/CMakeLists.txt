@@ -30,6 +30,16 @@ if(KINEIN_CLANG_TIDY)
             --reject "${CMAKE_CURRENT_SOURCE_DIR}/threads/detach-forbidden.cpp"
             --accept "${CMAKE_CURRENT_SOURCE_DIR}/threads/detach-allowed.cpp")
 
+    # No result discarded through std::ignore, through the same clang-tidy option.
+    add_test(NAME gate.discard
+        COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/tidy_corpus.py"
+            --clang-tidy "${KINEIN_CLANG_TIDY_EXE}"
+            --config "${PROJECT_SOURCE_DIR}/.clang-tidy"
+            --check bugprone-unsafe-functions
+            --std "${CMAKE_CXX_STANDARD}"
+            --reject "${CMAKE_CURRENT_SOURCE_DIR}/results/discard-forbidden.cpp"
+            --accept "${CMAKE_CURRENT_SOURCE_DIR}/results/discard-allowed.cpp")
+
     # Duplication: the detector built on libclang, measured against the
     # duplication/ corpus. It uses the libclang and the internal headers of the
     # same Clang that compiles; without them configure stops, and the gate is

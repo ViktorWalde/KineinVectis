@@ -45,9 +45,10 @@ Disabling one more requires the concrete finding that motivated it, recorded in 
   of clang-tidy 23, pinned so that it does not change with the version. With
   `AllowCastToVoid: false`, not even a cast to `void` discards the error.
 - `bugprone-unsafe-functions.CustomFunctions` lists the process-creation functions, the gate
-  "processes only through the launcher" ([processes](../architecture/processes-and-trust.md)),
-  and `std::thread::detach` and `std::jthread::detach`, the gate "no detached thread". The
-  default list of the check (`gets`, the Annex K functions) stays enabled.
+  "processes only through the launcher" ([processes](../architecture/processes-and-trust.md));
+  `std::thread::detach` and `std::jthread::detach`, the gate "no detached thread"; and the
+  assignment operator of the type of `std::ignore`, the gate "no result discarded through
+  `std::ignore`". The default list of the check (`gets`, the Annex K functions) stays enabled.
 
 Approved by the maintainer on 2026-11-23, not yet enabled: per function, cognitive complexity up
 to 25 (`readability-function-cognitive-complexity`, whose default threshold in clang-tidy 23 is

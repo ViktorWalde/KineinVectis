@@ -59,7 +59,7 @@ on 2026-11-22.
 | A `case` that falls through by accident | **C** `-Wimplicit-fallthrough=5` (GCC: accepts only `[[fallthrough]]`), `-Wimplicit-fallthrough` |
 | An enum `switch` missing a value | **C** `-Wswitch-enum` |
 | A `printf` format with a wrong argument or from outside | **C** `-Wformat=2`, `-Werror=format-security`; **T** `cppcoreguidelines-pro-type-vararg`; **R** `std::format` and `std::print`, checked at compile time |
-| A discarded `std::expected` result | **T** `bugprone-unused-return-value` with `std::expected` |
+| A discarded `std::expected` result | **T** `bugprone-unused-return-value` with `std::expected`; `std::ignore =`, `CustomFunctions`, measured by `gate.discard` |
 | An infinite loop on a condition that never changes | **T** `bugprone-infinite-loop` |
 | Variable shadowing | **C** `-Wshadow` |
 | A Unicode bidirectional character that changes what the code appears to say (Trojan Source, CVE-2021-42574) | **C** `-Wbidi-chars=any` (GCC), which also catches the closed pair; the GCC default and clang-tidy catch only the open pair (measured) |

@@ -23,7 +23,7 @@ IDEs and the performance measurement.
 | --- | --- | --- | --- |
 | Build contract | The promised flags reached the compiler and the binary | `core/tests/build/` | **Exists**: 2 tests |
 | Unit | Rules and algorithms of `core/lib`, with no event loop and no process | `core/tests/unit/` | Framework in place; the first test of the core is born with the first code |
-| Gate effectiveness | Each project gate rejects the planted defects and accepts the correct forms of its corpus | `core/tests/gates/` | **Exists**: `gate.launcher`, `gate.detach` and `gate.duplication`, in the `lint` preset |
+| Gate effectiveness | Each project gate rejects the planted defects and accepts the correct forms of its corpus | `core/tests/gates/` | **Exists**: `gate.launcher`, `gate.detach`, `gate.discard` and `gate.duplication`, in the `lint` preset |
 | Complexity | No path grows faster than linearly (RNF-PERF-01) | `core/tests/complexity/` | To be created |
 | Acceptance | Each requirement against its reference IDE, as an observable result on a fixture | The layer that fits each test | To be created, with each requirement |
 | Ordering and concurrency | Forced interleavings: stale generation discarded, cancellation, same resource in series | `core/tests/unit/` | To be created |
