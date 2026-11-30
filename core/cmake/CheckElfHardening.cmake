@@ -32,7 +32,7 @@ endif()
 if(NOT dynamic MATCHES "\\(FLAGS_1\\)[^\n]* PIE")
     list(APPEND failures "no PIE (-fPIE -pie)")
 endif()
-# -Wl,-z,nodlopen only marks shared libraries. Measured on 2026-11-22 with GNU ld 2.47: a PIE
+# -Wl,-z,nodlopen only marks shared libraries. Measured on 2026-11-30 with GNU ld 2.46: a PIE
 # executable comes out without NOOPEN. The core builds no
 # shared library; when it does, the NOOPEN check goes here for that library.
 # -Wl,-z,relro

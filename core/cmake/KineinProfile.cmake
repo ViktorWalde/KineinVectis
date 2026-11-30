@@ -80,8 +80,8 @@ function(kinein_apply_profile target kind)
     endif()
     kinein_apply_optimization("${target}")
     if(kind STREQUAL "THIRD_PARTY")
-        # A warning in external code has no possible action here. Measured on 2026-11-22 with
-        # Clang 23: -Wcharacter-conversion, on by default, fires in gtest-printers.h of
+        # A warning in external code has no possible action here. Measured on 2026-11-30 with
+        # Clang 22.1.2: -Wcharacter-conversion, on by default, fires in gtest-printers.h of
         # GoogleTest 1.17.0. The code that uses the framework gets its headers as -isystem.
         target_compile_options("${target}" PRIVATE -w)
         set_target_properties("${target}" PROPERTIES CXX_CLANG_TIDY "")
