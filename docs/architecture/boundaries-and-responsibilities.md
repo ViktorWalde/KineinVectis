@@ -63,7 +63,7 @@ flowchart TD
 
 The modules inside `core/lib`, the layers and the gate that rejects cycles are in
 [modules-and-layers.md](modules-and-layers.md). The CMake graph does not reject cycles on its
-own: it accepts a cycle between `STATIC` libraries (measured on 2026-11-22).
+own: it accepts a cycle between `STATIC` libraries (measured on 2026-11-30 with CMake 4.2.3).
 
 ## The sync with the frontend
 
