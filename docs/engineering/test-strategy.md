@@ -79,8 +79,9 @@ the prefix `unit.`.
   of the containers, and the framework library must be in the same mode. `unit.TestFramework.*`
   checks that at link time: it calls a library function that takes a `std::vector` parameter. The
   parameter type enters the mangled name and the return type does not, so a function that only
-  returns a `std::vector` does not catch the mutant (measured on 2026-11-22). In the sanitizer
-  profiles, the framework is instrumented too.
+  returns a `std::vector` links against the mutant. The test then runs with two layouts of one
+  type, an undefined behavior, not a check (measured on 2026-11-30 with GCC 16.2.0 and
+  `GetArgvs`: it aborts in `free()`). In the sanitizer profiles, the framework is instrumented too.
 - **The tarball has a pinned hash** and is downloaded at configure. Without network access:
   `-DFETCHCONTENT_SOURCE_DIR_GOOGLETEST=<directory>`.
 - The build contract test uses no framework: it is an executable that either compiles or not.
