@@ -60,10 +60,11 @@ runner default is `bash -e`: measured in run 45188723983).
   variables (so `shellcheck` reads the real `run:` steps).
 - **No environment step without a source:** the image sets `vm.mmap_rnd_bits=28`
   (actions/runner-images#9491).
-- **Local machine and runner:** the image has neither GCC 16, Clang 23 nor Qt 6.12 (`dev-qt` stays
-  out); bringing them in is a new dependency, the maintainer's decision. The local CMake 4.3 reads
-  presets up to version 11, and the runner's 4.5 up to 13 (the `schema.json` of each CMake tag).
-  No job runs the 3.25 floor.
+- **Local machine and runner:** the image has neither GCC 16 nor Qt 6.12 (`dev-qt` stays out);
+  bringing them in is a new dependency, the maintainer's decision. Its Clang, clang-tidy and
+  libclang are 22.1.2, as on the reference machine (run 45893553969). The local CMake 4.2.3 reads
+  presets up to version 10 (measured on 2026-11-30), and the runner's 4.5 up to 13 (the
+  `schema.json` of its tag). No job runs the 3.25 floor.
 - **Review, with no CI mechanism:** English identifiers, since a text-heuristic gate on code does
   not enter (L15).
 - **On GitHub, by the maintainer** (the token of the CI does not administer): actions only from
@@ -72,9 +73,9 @@ runner default is `bash -e`: measured in run 45188723983).
 - **Approved, not yet in place:** `actionlint` and `zizmor`, Dependabot for the actions, a DCO
   check, the documentation gate (rules 6 to 12 of the [README](../README.md#rules-of-this-tree)
   and no reference to untracked local notes) with the role gate, the pinned N and M of the
-  clang-tidy gates, the CMake floor tested or raised, and a job in a Fedora 45 container that
-  reproduces the reference machine.
+  clang-tidy gates, the CMake floor tested or raised, and a job in a container with the GCC 16.2.0
+  of the reference machine (`/opt/gcc-16.2.0`) that reproduces it.
 
-**State on 2026-11-25:** green in the 11 jobs (run 45689545378, `d7934d2b`; `gate.duplication`
-in 20.9 s), at no cost on a public repository
+**State on 2026-11-26:** green in the 10 jobs (run 45893553969, `b73275f1`; `gate.duplication`
+in 19.7 s), at no cost on a public repository
 ([billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions)).
