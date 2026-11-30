@@ -22,11 +22,11 @@ flowchart LR
 | --- | --- | --- | --- |
 | `TextEdit` (`QTextDocument`) | Block, from 0. On insertion, `\n`, `\r\n`, `\r` and U+2029 each become a block break; U+2028 stays inside the block | UTF-16 code units | qtbase v6.12.1, `src/gui/text/qtextcursor.cpp`, lines 1436 to 1452 |
 | LSP 3.17 | From 0; `\n`, `\r\n` and `\r` end a line | Negotiated: `utf-8`, `utf-16` (the default, which every server supports) or `utf-32` | [LSP 3.17](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/), "Position" and "Text Documents" |
-| clangd 23.1.5 | Split on `\n` only | `utf-8` when the client offers it; `utf-16` with no offer | Measured on 2026-11-24 with `initialize`; `clang-tools-extra/clangd/SourceCode.cpp`, lines 180 to 200, llvmorg-23.1.5 |
+| clangd 22.1.2 | A position it receives: split on `\n` only. A position it sends: Clang's line table, which also ends a line at a lone `\r` | `utf-8` when the client offers it; with no offer, no `positionEncoding`, which LSP 3.17 reads as `utf-16` | Measured on 2026-11-30 with `initialize`, `hover` and a diagnostic; `clang-tools-extra/clangd/SourceCode.cpp`, `positionToOffset` (lines 181 to 190) and `sourceLocToPosition` (lines 214 to 220), llvmorg-22.1.2 |
 | tree-sitter 0.27.2 | The number of `\n` before the position, from 0 | Bytes from the start of the line | `docs/src/using-parsers/2-basic-parsing.md`, lines 74 to 77, v0.27.2 |
-| Clang 23.1.5 | From 1 | Bytes | Measured on 2026-11-24 |
-| GCC 16.2.1 | From 1 | Display columns: a tab reaches the next multiple of `-ftabstop` (default 8), a wide character counts 2 | Measured on 2026-11-24; GCC manual, `-fdiagnostics-column-unit` and `-ftabstop` |
-| GCC 16.2.1, SARIF output | From 1 | The same display columns, with no `columnKind`, which [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/sarif-v2.1.0-errata01-os-complete.html) §3.14.27 requires | Measured on 2026-11-24 |
+| Clang 22.1.2 | From 1 | Bytes | Measured on 2026-11-30 |
+| GCC 16.2.0 | From 1 | Display columns: a tab reaches the next multiple of `-ftabstop` (default 8), a wide character counts 2 | Measured on 2026-11-30; GCC manual, `-fdiagnostics-column-unit` and `-ftabstop` |
+| GCC 16.2.0, SARIF output | From 1 | The same display columns, with no `columnKind`, which [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/sarif-v2.1.0-errata01-os-complete.html) §3.14.27 requires | Measured on 2026-11-30 |
 | Debug Adapter Protocol | From 1 or 0, by `linesStartAt1` | UTF-16 code units, from 1 or 0 by `columnsStartAt1` | [DAP specification](https://microsoft.github.io/debug-adapter-protocol/specification) |
 
 The measurement: one C file, an undeclared identifier after each prefix, the 1-based column of the
@@ -82,7 +82,7 @@ identifier.
 
 | Tool | Rule |
 | --- | --- |
-| LSP server | The client offers `["utf-8", "utf-16"]`. clangd 23.1.5 takes `utf-8`, with no conversion; a server that answers nothing runs on `utf-16`, converted per line |
+| LSP server | The client offers `["utf-8", "utf-16"]`. clangd 22.1.2 takes `utf-8`, with no conversion; a server that answers nothing runs on `utf-16`, converted per line |
 | tree-sitter | UTF-8 input; each edit in bytes and points (`TSInputEdit`) |
 | Clang | Byte columns, used as they are |
 | GCC | Display columns, converted with the `-ftabstop` of the compile command (8 without one). When a non-ASCII character comes before the column, the diagnostic keeps only its line: converting it would need GCC's width table, and a guessed column is worse than none. The SARIF output is not a source of columns |
@@ -99,7 +99,8 @@ identifier.
   did not edit (vscode 1.147.0, `pieceTreeTextBufferBuilder.ts`, `_getEOL`; intellij-community
   `14b343ec`, `LoadTextUtil.java`, `convertLineSeparatorsToSlashN` and `majorLineSeparator`; zed
   v1.29.3, `crates/text/src/text.rs`, `LineEnding`). In Kinein only the gesture changes them. A
-  lone `\r` also splits lines differently: LSP ends a line there, clangd 23.1.5 does not.
+  lone `\r` also splits lines differently: LSP ends a line there; clangd 22.1.2 does not in the
+  positions it receives, and does in the diagnostics it sends.
 
 ## File content
 
