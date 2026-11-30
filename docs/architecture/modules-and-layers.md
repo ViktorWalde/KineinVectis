@@ -27,7 +27,7 @@ where a mistake fails the configure step.
    A file can only `#include` the header of a target its module links. That is why "who uses
    whom" is exactly the link graph.
 2. **The CMake graph alone is not enough.** CMake accepts a cycle between `STATIC` libraries.
-   Measured on 2026-11-22 with CMake 4.3: A links B, B links A, and both configure and build
+   Measured on 2026-11-30 with CMake 4.2.3: A links B, B links A, and both configure and build
    pass. That is why each module declares a **rank** (an integer). Configure rejects a dependency
    on an equal or higher rank: with every edge going down, a cycle is impossible, and so is going
    up a layer.
@@ -156,8 +156,8 @@ flowchart TD
   bloated controller of GRASP (Larman, *Applying UML and Patterns*, 3rd edition, 2004, chapter 17,
   "Controller"; NOT VERIFIED against the book text, only against the publisher's contents).
 - **No line cap**, per file or per function: a specialist is as long as its responsibility. Per
-  function, only clang-tidy: cognitive complexity up to 25 (the clang-tidy 23 default, measured
-  on 2026-11-23) and nesting up to 4; approved, not yet enabled.
+  function, only clang-tidy: cognitive complexity up to 25 (the clang-tidy 22.1.2 default,
+  measured on 2026-11-30) and nesting up to 4; approved, not yet enabled.
 - **A large file is organized.** Above 200 lines of code, the header has a `Layout:` field (each
   section, what it does, whom it talks to), the body a divider per section, and the owning
   document its Mermaid diagram. An orchestrator or coordinator names in its header the files it
