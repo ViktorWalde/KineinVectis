@@ -20,8 +20,10 @@ flowchart LR
     R["R: project rules"] -.-> SRC
 ```
 
-The check names were verified on clang-tidy 23.1.5 and the flags on GCC 16.2.1 and Clang 23.1.5,
-on 2026-11-22.
+Measured on 2026-11-30 on the reference machine: each check named here exists in clang-tidy
+22.1.2 and is active with `core/.clang-tidy`, and GCC 16.2.0 and Clang 22.1.2 accept each flag
+given to them. Not verified: `-mbranch-protection=standard`, for aarch64, which the x86_64
+compilers reject.
 
 ## Memory and object lifetime
 
@@ -32,7 +34,7 @@ on 2026-11-22.
 | A lambda that captures by reference and outlives the scope (work on another thread) | **T** `bugprone-capturing-this-in-member-variable`, `cppcoreguidelines-avoid-capturing-lambda-coroutines`; **S** ASan and TSan; **R** work receives an immutable copy |
 | Use after `std::move` | **T** `bugprone-use-after-move`, `clang-analyzer-cplusplus.Move` |
 | Out-of-bounds access | **B** `_GLIBCXX_ASSERTIONS` checks the containers' `operator[]`; **S** ASan; **C** `-fstrict-flex-arrays=3`; **T** `cppcoreguidelines-pro-bounds-pointer-arithmetic`, `cppcoreguidelines-pro-bounds-constant-array-index` |
-| A variable read before initialization | **C** `-Wuninitialized` and `-Wmaybe-uninitialized` (in the `dev` profile, with `-O2`); **T** `cppcoreguidelines-init-variables`, `cppcoreguidelines-pro-type-member-init`; **P** `-ftrivial-auto-var-init=zero` |
+| A variable read before initialization | **C** `-Wuninitialized`, and in GCC `-Wmaybe-uninitialized`, both through `-Wall` (in the `dev` profile, with `-O2`); **T** `cppcoreguidelines-init-variables`, `cppcoreguidelines-pro-type-member-init`; **P** `-ftrivial-auto-var-init=zero` |
 | Object slicing | **T** `cppcoreguidelines-slicing` |
 | A base class without a virtual destructor | **C** `-Wnon-virtual-dtor`; **T** `cppcoreguidelines-virtual-class-destructor` |
 | A shallow copy through a missing special operation | **T** `cppcoreguidelines-special-member-functions`; **C** `-Wdeprecated` |
