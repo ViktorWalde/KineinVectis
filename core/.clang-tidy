@@ -34,9 +34,9 @@ ExcludeHeaderFilterRegex: '.*_autogen/.*'
 SystemHeaders: false
 FormatStyle: file
 CheckOptions:
-  # A discarded std::expected result is an error. The list is the default of clang-tidy 23
-  # (clang-tidy documentation, bugprone-unused-return-value), pinned here so that it does not
-  # change with the version.
+  # A discarded std::expected result is an error. The list is the default of clang-tidy without
+  # ::boost::system::error_code, which the core does not use, pinned here so that it does not
+  # change with the version. Measured on 2026-11-30 with clang-tidy 22.1.2 (--dump-config).
   bugprone-unused-return-value.CheckedReturnTypes: '^::std::error_code$;^::std::error_condition$;^::std::errc$;^::std::expected$'
   bugprone-unused-return-value.AllowCastToVoid: false
   cppcoreguidelines-explicit-virtual-functions.IgnoreDestructors: true

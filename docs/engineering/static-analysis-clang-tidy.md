@@ -8,8 +8,8 @@ Owner: what clang-tidy checks in the core, what is disabled and how it runs. The
 - **In the build:** the `lint` preset compiles with Clang and runs clang-tidy on each unit
   (`CMAKE_CXX_CLANG_TIDY`). Any finding fails the compilation (`WarningsAsErrors: '*'`).
 - **In the editor:** clangd reads the same `core/.clang-tidy`.
-- **Version:** clang-tidy 23.1.5. With the current file, 394 checks are active
-  (`clang-tidy --list-checks`, 2026-11-22).
+- **Version:** clang-tidy 22.1.2, the version of the reference machine. With the current file,
+  377 checks are active (`clang-tidy --list-checks`, measured on 2026-11-30).
 
 ## Categories
 
@@ -42,8 +42,9 @@ Disabling one more requires the concrete finding that motivated it, recorded in 
 ## Pinned options
 
 - `bugprone-unused-return-value.CheckedReturnTypes` includes `::std::expected`. It is the default
-  of clang-tidy 23, pinned so that it does not change with the version. With
-  `AllowCastToVoid: false`, not even a cast to `void` discards the error.
+  of clang-tidy 22.1.2 without `::boost::system::error_code`, which the core does not use
+  (`clang-tidy --dump-config`, measured on 2026-11-30), pinned so that it does not change with
+  the version. With `AllowCastToVoid: false`, not even a cast to `void` discards the error.
 - `bugprone-unsafe-functions.CustomFunctions` lists the process-creation functions, the gate
   "processes only through the launcher" ([processes](../architecture/processes-and-trust.md));
   `std::thread::detach` and `std::jthread::detach`, the gate "no detached thread"; and the
@@ -51,8 +52,8 @@ Disabling one more requires the concrete finding that motivated it, recorded in 
   `std::ignore`". The default list of the check (`gets`, the Annex K functions) stays enabled.
 
 Approved by the maintainer on 2026-11-23, not yet enabled: per function, cognitive complexity up
-to 25 (`readability-function-cognitive-complexity`, whose default threshold in clang-tidy 23 is
-25, measured on 2026-11-23) and nesting up to 4 (`readability-function-size.NestingThreshold`,
+to 25 (`readability-function-cognitive-complexity`, whose default threshold in clang-tidy 22.1.2
+is 25, measured on 2026-11-30) and nesting up to 4 (`readability-function-size.NestingThreshold`,
 with no default). There is no line limit, per function or per file
 ([file roles](../architecture/modules-and-layers.md#inside-a-module-file-roles)).
 
