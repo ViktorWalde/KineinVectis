@@ -33,12 +33,10 @@ jobs:
   core:
     name: ${{ matrix.preset }} / ${{ matrix.cxx }}
     runs-on: ubuntu-26.04
-    # The limit applies to every job of the matrix, the dev jobs included. Without it, a hung
-    # job holds the runner up to the default of 360 minutes (Workflow syntax for GitHub
-    # Actions, "jobs.<job_id>.timeout-minutes"). In runs 45804591297 to 45893553969, a dev job
-    # took at most 0.7 minutes and the slowest job, lint, 1.2 minutes. Measured on 2026-11-30
-    # with gh 2.46.0. Not verified: no record gives the reason for 30 minutes over a tighter
-    # limit.
+    # Without the limit, a hung job holds the runner up to the default of 360 minutes (Workflow
+    # syntax for GitHub Actions, "jobs.<job_id>.timeout-minutes"). The slowest job of runs
+    # 45804591297 to 45893553969, lint, takes 72 s. Measured on 2026-11-30 with gh 2.46.0.
+    # Not verified: no record gives the reason for 30 minutes over a tighter limit.
     timeout-minutes: 30
     strategy:
       fail-fast: false
